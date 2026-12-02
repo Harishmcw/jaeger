@@ -123,6 +123,12 @@ build-binaries-windows-amd64:
 	GOOS=windows GOARCH=amd64 $(MAKE) _build-platform-binaries
 	$(MAKE) _clean-syso
 
+.PHONY: build-binaries-windows-arm64
+build-binaries-windows-arm64:
+	$(MAKE) _build-syso
+	GOOS=windows GOARCH=arm64 $(MAKE) _build-platform-binaries
+	$(MAKE) _clean-syso
+
 .PHONY: build-binaries-darwin-amd64
 build-binaries-darwin-amd64:
 	GOOS=darwin GOARCH=amd64 $(MAKE) _build-platform-binaries
