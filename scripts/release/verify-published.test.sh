@@ -18,7 +18,7 @@ setUp() {
   echo rollover > "$T/pkg/jaeger-tools-2.22.0-linux-amd64/jaeger-es-rollover"
   tar -czf "$T/jaeger-2.22.0-linux-amd64.tar.gz" -C "$T/pkg" jaeger-2.22.0-linux-amd64
   tar -czf "$T/jaeger-tools-2.22.0-linux-amd64.tar.gz" -C "$T/pkg" jaeger-tools-2.22.0-linux-amd64
-  # The asset names of the real v2.22.0 release.
+  # The asset names of a v2.22.0 release for all platforms in PLATFORMS.
   real_assets > "$T/assets"
   : > "$T/missing-images"
   echo "$TAG_SHA" > "$T/jaeger.rev"
@@ -56,17 +56,19 @@ real_assets() {
   echo jaeger-2.22.0.sha256sum.txt
   echo jaeger-SBOM.spdx.json
   echo multiple.intoto.jsonl
-  for p in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64 linux-ppc64le linux-s390x windows-amd64; do
+  for p in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64 linux-ppc64le linux-s390x windows-amd64 windows-arm64; do
     for pkg in jaeger jaeger-tools; do
       printf '%s\n' "$pkg-2.22.0-$p.sha256sum.txt" "$pkg-2.22.0-$p.tar.gz" "$pkg-2.22.0-$p.tar.gz.asc"
     done
   done
-  printf '%s\n' jaeger-2.22.0-windows-amd64.zip jaeger-2.22.0-windows-amd64.zip.asc \
-    jaeger-tools-2.22.0-windows-amd64.zip jaeger-tools-2.22.0-windows-amd64.zip.asc
+  for p in windows-amd64 windows-arm64; do
+    printf '%s\n' "jaeger-2.22.0-$p.zip" "jaeger-2.22.0-$p.zip.asc" \
+      "jaeger-tools-2.22.0-$p.zip" "jaeger-tools-2.22.0-$p.zip.asc"
+  done
 }
 
 testCompleteReleasePasses() {
-  assertEquals "fixture should match the 49 assets of v2.22.0" 49 "$(wc -l < "$T/assets" | tr -d ' ')"
+  assertEquals "fixture should match the 59 expected assets" 59 "$(wc -l < "$T/assets" | tr -d ' ')"
   out=$(bash "$script" v2.22.0 2>&1)
   assertEquals "verify failed: $out" 0 $?
   assertContains "$out" "All expected release assets and images are published."
